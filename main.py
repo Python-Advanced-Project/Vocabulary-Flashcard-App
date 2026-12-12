@@ -6,18 +6,23 @@
 
 import json
 
-SEARCH_WORD = ""
+# from google import genai
+
+SEARCH_WORD = "fire"
 KEY_FILE = "key.env"
 
 JSON_SCHEMA = {
     "explanation": "Simple explanation of the provided word",
-    "example": "Example sentences of the provided word",
-    "questions": {
-        "question_1": "Quiz question on the provided word",
-        "question_2": "Quiz question on the provided word",
-        "question_3": "Quiz question on the provided word",
+    "examples": {
+        "sentence_1": "Example sentence of the provided word",
+        "sentence_2": "Example sentence of the provided word",
     },
-    "tricks": "Memory tricks for the provided word",
+    "questions": {
+        "question_1": "Quiz question based in vocabulary building on the provided word",
+        "question_2": "Quiz question based in vocabulary building on the provided word",
+        "question_3": "Quiz question based in vocabulary building on the provided word",
+    },
+    "tricks": "Memory tricks based in vocabulary building for the provided word",
 }
 
 PROMPT = f"The provided word is {SEARCH_WORD}. Follow JSON schema.<JSONSchema>{json.dumps(JSON_SCHEMA)}</JSONSchema>"
@@ -25,3 +30,7 @@ PROMPT = f"The provided word is {SEARCH_WORD}. Follow JSON schema.<JSONSchema>{j
 
 def main():
     pass
+
+
+if __name__ == "__main__":
+    main()
