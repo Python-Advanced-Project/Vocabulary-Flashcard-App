@@ -11,8 +11,13 @@ from google import genai
 # import requests
 from utils import GeminiOutput
 
-SEARCH_WORD = "loquacious"
 KEY_FILE = "key.env"
+SEARCH_WORD = ""
+
+# DICTIONARY STUFF
+BASE_DICTIONARY_API_URL = "https://api.dictionaryapi.dev/api/v2/entries/en"
+
+# GEMINI STUFF
 PROMPT = f"""The provided word is {SEARCH_WORD}.
     SENTENCES: Return a maximum of two example sentences.
     QUIZ QUESTIONS: Return a maximum of three quiz questions. Ensure you randomize the correct option's index for each question.
