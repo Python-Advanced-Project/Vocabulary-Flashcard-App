@@ -6,10 +6,10 @@
 
 # import json
 
-from google import genai
+# from google import genai
 
 # import requests
-from utils import GeminiOutput
+# from utils import GeminiOutput
 
 KEY_FILE = "key.env"
 SEARCH_WORD = ""
@@ -27,23 +27,7 @@ PROMPT = f"""The provided word is {SEARCH_WORD}.
 
 
 def main():
-    API_KEY = ""
-    with open(KEY_FILE, "r") as file:
-        API_KEY = file.readline().strip()
-    client = genai.Client(api_key=API_KEY)
-
-    interaction = client.interactions.create(
-        model="gemini-3.1-flash-lite",
-        input=PROMPT,
-        response_format={
-            "type": "text",
-            "mime_type": "application/json",
-            "schema": GeminiOutput.model_json_schema(),
-        },
-    )
-
-    response = interaction.output_text
-    print(response)
+    pass
 
 
 if __name__ == "__main__":
