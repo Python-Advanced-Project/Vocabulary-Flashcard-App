@@ -38,6 +38,6 @@ class ReadApiKey:
 
         """
         TODO: Add a function that opens, reads a line from a file
-        at path and closes the file. The line read needs to be
-        cleaned and returned
+        at path and closes the file. The line read needs to be cleaned
+        and returned, given its a one line api key in a key.env file.
         """

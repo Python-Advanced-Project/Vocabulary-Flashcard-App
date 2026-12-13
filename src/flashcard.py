@@ -6,9 +6,21 @@
 
 
 class FlashCard:
-    def __init__(self, details) -> None:
-        self.details = details
+    def __init__(self, dictionary_output, gemini_output) -> None:
+        self.dictionary_output = dictionary_output
+        self.gemini_output = gemini_output
 
         """
-        TODO: Create a dictionary from the provided dictionary.
+        TODO: Create and return a single clean dictionary from 
+        the provided dictionary values, arranged in the specified
+        format.
         """
+
+
+"""
+    FLASHCARD DICTIONARY FORMAT
+
+    dictionary = {
+        
+    }
+"""
