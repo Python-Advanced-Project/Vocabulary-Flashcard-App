@@ -1,3 +1,5 @@
+from datetime import datetime
+
 """
 ------------------------------------------------------------------------------
     TODO SUMMARY (details are in the docstrings below):
@@ -14,6 +16,17 @@ class DateAndTime:
         return a dictionary containing these values in the
         specified format.
     """
+
+    def get_datetime(self):
+        now = datetime.now()
+        day = now.strftime("%A")
+        date = [now.day, now.month, now.year]
+        time = [int(now.strftime("%I")), now.minute]
+        return {
+            "day": day,
+            "date": date,
+            "time": time,
+        }
 
 
 """
