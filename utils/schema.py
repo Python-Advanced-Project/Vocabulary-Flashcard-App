@@ -13,7 +13,6 @@ JSON_SCHEMA = {
     "tricks": "Memory tricks based in vocabulary building for the provided word",
 }
 
-PROMPT = f"The provided word is {SEARCH_WORD}. Follow JSON schema.<JSONSchema>{json.dumps(JSON_SCHEMA)}</JSONSchema>"
 """
 
 from pydantic import BaseModel, Field

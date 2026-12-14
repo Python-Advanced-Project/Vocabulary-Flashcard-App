@@ -14,9 +14,26 @@ class ParseJSON:
         TODO: Read the keys wanted (headers) from the JSON
         and return a dictionary containing that data.
         If the headers provided is None, don't parse anything and return the source
-        and exit early with a notification that None was the header.
+        denested.
         """
 
+
+"""
+    EXAMPLE HEADER (DICTIONARY API OUTPUT AS SOURCE) 
+
+    headers = {
+        "word": "***", 
+        "phonetic": "***",
+        "noun": "noun example",
+        "verb": "verb example",
+        "noun_synonyms": "noun synonym exmple",
+        "verb_synonyms": "verb synonym exmple",
+    }
+
+    Basically split up the deep nested JSON and return a one level
+    dictionary that is easily accessed. Include all of the keys in
+    Gemini JSON output, denested of course.
+"""
 
 """
     FREE DICTIONARY API FORMAT
@@ -90,5 +107,4 @@ JSON_SCHEMA = {
     "tricks": "Memory tricks based in vocabulary building for the provided word",
 }
 
-PROMPT = f"The provided word is {SEARCH_WORD}. Follow JSON schema.<JSONSchema>{json.dumps(JSON_SCHEMA)}</JSONSchema>"
 """

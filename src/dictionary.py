@@ -1,7 +1,7 @@
 """
 ------------------------------------------------------------------------------
     TODO SUMMARY (details are in the docstrings below):
-    TODO 1: class DictionaryAPI         -> Creates and returns a URL using the API url and word provided
+    TODO 1: class DictionaryAPI         -> Returns a JSON response from the request called on the dictionary API url.
 """
 
 
