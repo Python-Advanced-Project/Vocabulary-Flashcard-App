@@ -24,7 +24,7 @@ class FilePath:
         """
 
     def get_path(self):
-        return Path(__file__).resolve().parent / str(self.file)
+        return Path.cwd() / str(self.file)
 
 
 class CreateUrl:

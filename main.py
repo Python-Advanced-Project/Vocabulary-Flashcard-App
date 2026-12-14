@@ -4,15 +4,12 @@
     TODO 1: class GeminiAPI         -> Creates and returns a URL using the API url and word provided
 """
 
-# import json
-
 from google import genai
 
-# import requests
-from utils import GeminiOutput
+import utils
 
 KEY_FILE = "key.env"
-SEARCH_WORD = ""
+SEARCH_WORD = "Awesome"
 
 # DICTIONARY STUFF
 BASE_DICTIONARY_API_URL = "https://api.dictionaryapi.dev/api/v2/entries/en"
@@ -27,9 +24,8 @@ PROMPT = f"""The provided word is {SEARCH_WORD}.
 
 
 def main():
-    API_KEY = ""
-    with open(KEY_FILE, "r") as file:
-        API_KEY = file.readline().strip()
+    file_path = utils.FilePath(KEY_FILE).get_path()
+    API_KEY = utils.ReadApiKey(file_path).get_key()
     client = genai.Client(api_key=API_KEY)
 
     interaction = client.interactions.create(
@@ -38,12 +34,19 @@ def main():
         response_format={
             "type": "text",
             "mime_type": "application/json",
-            "schema": GeminiOutput.model_json_schema(),
+            "schema": utils.GeminiOutput.model_json_schema(),
         },
     )
 
-    response = interaction.output_text
+    response = utils.ParseJSON(interaction.output_text).parse()
+
+    dictionary_url = utils.CreateUrl(
+        BASE_DICTIONARY_API_URL, SEARCH_WORD.lower()
+    ).get_url()
+
     print(response)
+    print(dictionary_url)
+    print(utils.DateAndTime().get_datetime())
 
 
 if __name__ == "__main__":
