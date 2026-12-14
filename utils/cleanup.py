@@ -1,3 +1,5 @@
+from pathlib import Path
+
 """
 ------------------------------------------------------------------------------
     TODO SUMMARY (details are in the docstrings below):
@@ -21,6 +23,9 @@ class FilePath:
         TODO: return Path(__file__).resolve().parent / filename
         """
 
+    def get_path(self):
+        return Path(__file__).resolve().parent / str(self.file)
+
 
 class CreateUrl:
     def __init__(self, base, suffix) -> None:
@@ -31,6 +36,13 @@ class CreateUrl:
         TODO: Add a function that returns a full url
         """
 
+    def get_url(self):
+        base = str(self.base).rstrip("/")
+        suffix = str(self.suffix).lstrip("/")
+        if not suffix:
+            return base
+        return f"{base}/{suffix}"
+
 
 class ReadApiKey:
     def __init__(self, path) -> None:
@@ -38,6 +50,14 @@ class ReadApiKey:
 
         """
         TODO: Add a function that opens, reads a line from a file
-        at path and closes the file. The line read needs to be
-        cleaned and returned
+        at path and closes the file. The line read needs to be cleaned
+        and returned, given its a one line api key in a key.env file.
         """
+
+    def get_key(self):
+        with open(self.path, "r", encoding="utf-8") as file:
+            try:
+                line = file.readline()
+            finally:
+                file.close()
+            return line.strip()
