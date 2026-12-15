@@ -3,7 +3,8 @@ import json
 """
 ------------------------------------------------------------------------------
     TODO SUMMARY (details are in the docstrings below):
-    TODO 1: class ParseJSON         -> Returns a dictionary containing the wanted information in headers.
+    TODO 1: class ParseJSON                 -> Returns a dictionary containing the wanted information in headers.
+    TODO 2: class ParseToSaveFormat         -> Returns a dictionary containing the correct save dictionary format.
 """
 
 
@@ -116,6 +117,53 @@ class ParseJSON:
             return result
 
         return combined
+
+
+class ParseToSaveFormat:
+    def __init__(self, source, dateandtime) -> None:
+        self.source = source
+        self.dateandtime = dateandtime
+
+        """TODO: Parse the source provided and return a
+            dictionary that fits the save structure.
+            {"date": ..., "details/score/total": ...}
+
+            source: is the provided dictionary or JSON to parse.
+            will likely be a denested dictionary.
+            dateandtime: is the date and time dictionary for
+            date and time provided.
+        """
+
+
+"""
+    EXAMPLE SAVE STRUCTURE
+
+    {
+        "words": [
+            {"date": [dd, mm, yyyy], "details": {word details, likely dictionaries parsed from JSON}},
+            {"date": [dd, mm, yyyy], "details": {word details, likely dictionaries parsed from JSON}}
+        ],
+        "flashcards": [
+            {"date": [dd, mm, yyyy], "details": {flashcard dictionary},
+            {"date": [dd, mm, yyyy], "details": {flashcard dictionary}
+        ]
+        "scores": [
+            {"date": [dd, mm, yyyy], "score": <score gotten>, "total":, <total score for the quiz>},
+            {"date": [dd, mm, yyyy], "score": <score gotten>, "total":, <total score for the quiz>}
+        ]
+    }
+"""
+
+
+"""
+    DATETIME EXAMPLE FORMAT 
+
+    dictionary = {
+        "day": "Monday",
+        "date": [dd, mm, yyyy],
+        "time": [hh, mm]
+    }
+"""
 
 
 """
