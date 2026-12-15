@@ -1,3 +1,5 @@
+import requests
+
 """
 ------------------------------------------------------------------------------
     TODO SUMMARY (details are in the docstrings below):
@@ -13,3 +15,11 @@ class DictionaryAPI:
         TODO: Add a function that calls the Free Dictionary
         API using the provided url and returns a JSON response
         """
+
+    def get_response(self):
+        try:
+            response = requests.get(self.url)
+        except requests.exceptions.HTTPError as error:
+            return error
+        else:
+            return response.json()

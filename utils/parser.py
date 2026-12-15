@@ -9,15 +9,29 @@ import json
 
 
 class ParseJSON:
-    def __init__(self, source, headers=None) -> None:
+    _POS_ORDER = [
+        "noun",
+        "verb",
+        "adverb",
+        "adjective",
+        "exclamation",
+        "interjection",
+        "pronoun",
+        "preposition",
+        "conjunction",
+        "determiner",
+        "article",
+        "numeral",
+        "particle",
+    ]
+
+    def __init__(self, source, headers) -> None:
         self.source = source
         self.headers = headers
 
         """
         TODO: Read the keys wanted (headers) from the JSON
         and return a dictionary containing that data.
-        If the headers provided is None, don't parse anything and return the source
-        denested.
         """
 
     def _load_source(self):
@@ -25,98 +39,140 @@ class ParseJSON:
             return json.loads(self.source)
         return self.source
 
-    def _denest(self, data, prefix="", result=None):
-        if result is None:
-            result = {}
-
-        if isinstance(data, dict):
-            for key, value in data.items():
-                new_key = f"{prefix}_{key}" if prefix else str(key)
-                self._denest(value, new_key, result)
-        elif isinstance(data, list):
-            for index, item in enumerate(data):
-                new_key = f"{prefix}_{index}" if prefix else str(index)
-                self._denest(item, new_key, result)
-        else:
-            key_name = prefix if prefix else "value"
-            result[key_name] = data
-
-        return result
+    def _add_unique(self, items, value):
+        if value not in items:
+            items.append(value)
 
     def _extract_dictionary_fields(self, entry):
         extracted = {}
+
+        # Only dictionary API entries have "word" or "meanings".
         if not isinstance(entry, dict):
+            return extracted
+        if "word" not in entry and "meanings" not in entry:
             return extracted
 
         if "word" in entry:
-            extracted["word"] = entry.get("word")
+            extracted["word"] = entry["word"]
 
+        # Use "phonetic" if present, otherwise the first "phonetics" text.
         phonetic = entry.get("phonetic")
-        if not phonetic and isinstance(entry.get("phonetics"), list):
-            for p in entry["phonetics"]:
-                if isinstance(p, dict) and p.get("text"):
-                    phonetic = p["text"]
+        phonetics = entry.get("phonetics")
+        if not phonetic and isinstance(phonetics, list):
+            for item in phonetics:
+                if isinstance(item, dict) and item.get("text"):
+                    phonetic = item["text"]
                     break
         extracted["phonetic"] = phonetic
 
-        meanings = entry.get("meanings", [])
+        # Group all meanings by part of speech.
+        parts = {}
+        meanings = entry.get("meanings")
         if isinstance(meanings, list):
             for meaning in meanings:
                 if not isinstance(meaning, dict):
                     continue
-                pos = meaning.get("partOfSpeech")
-                definitions = meaning.get("definitions", [])
-                first_def = None
-                synonyms = []
-                if isinstance(definitions, list):
-                    for d in definitions:
-                        if isinstance(d, dict):
-                            if first_def is None and d.get("definition"):
-                                first_def = d.get("definition")
-                            if isinstance(d.get("synonyms"), list):
-                                synonyms.extend(d["synonyms"])
-                if isinstance(meaning.get("synonyms"), list):
-                    synonyms.extend(meaning["synonyms"])
 
-                if pos == "noun":
-                    extracted["noun"] = first_def
-                    extracted["noun_synonyms"] = synonyms
-                elif pos == "verb":
-                    extracted["verb"] = first_def
-                    extracted["verb_synonyms"] = synonyms
+                pos = meaning.get("partOfSpeech")
+                if not pos:
+                    continue
+                pos = str(pos).strip().lower()
+                if not pos:
+                    continue
+
+                if pos not in parts:
+                    parts[pos] = {
+                        "definition": None,
+                        "synonyms": [],
+                        "antonyms": [],
+                    }
+                part = parts[pos]
+
+                definitions = meaning.get("definitions")
+                if isinstance(definitions, list):
+                    for item in definitions:
+                        if not isinstance(item, dict):
+                            continue
+
+                        if part["definition"] is None and item.get("definition"):
+                            part["definition"] = item["definition"]
+
+                        synonyms = item.get("synonyms")
+                        if isinstance(synonyms, list):
+                            for synonym in synonyms:
+                                self._add_unique(part["synonyms"], synonym)
+
+                        antonyms = item.get("antonyms")
+                        if isinstance(antonyms, list):
+                            for antonym in antonyms:
+                                self._add_unique(part["antonyms"], antonym)
+
+                synonyms = meaning.get("synonyms")
+                if isinstance(synonyms, list):
+                    for synonym in synonyms:
+                        self._add_unique(part["synonyms"], synonym)
+
+                antonyms = meaning.get("antonyms")
+                if isinstance(antonyms, list):
+                    for antonym in antonyms:
+                        self._add_unique(part["antonyms"], antonym)
+
+        # Known parts of speech first, in _POS_ORDER.
+        ordered_positions = []
+        for pos in self._POS_ORDER:
+            if pos in parts:
+                ordered_positions.append(pos)
+
+        # Any other part of speech goes after them, alphabetically.
+        extra_positions = []
+        for pos in parts:
+            if pos not in ordered_positions:
+                extra_positions.append(pos)
+        extra_positions.sort()
+        ordered_positions.extend(extra_positions)
+
+        # Flatten each part of speech into sibling keys.
+        for pos in ordered_positions:
+            part = parts[pos]
+            if part["definition"]:
+                extracted[pos + "_definition"] = part["definition"]
+            extracted[pos + "_synonyms"] = part["synonyms"]
+            extracted[pos + "_antonyms"] = part["antonyms"]
 
         return extracted
 
     def parse(self):
         data = self._load_source()
-        denested = self._denest(data)
 
-        if self.headers is None:
-            return denested
-
-        combined = dict(denested)
+        # Dictionary API returns a list with the entry first.
         if isinstance(data, list) and data and isinstance(data[0], dict):
-            combined.update(self._extract_dictionary_fields(data[0]))
-        elif isinstance(data, dict):
-            combined.update(self._extract_dictionary_fields(data))
+            data = data[0]
+        if not isinstance(data, dict):
+            return {}
 
+        extracted = self._extract_dictionary_fields(data)
+        available = dict(data)
+        available.update(extracted)
+
+        result = {}
         if isinstance(self.headers, dict):
-            result = {}
+            # Dictionary headers include fallback values.
             for key in self.headers:
-                if key in combined:
-                    result[key] = combined[key]
+                if key in available:
+                    result[key] = available[key]
                 else:
                     result[key] = self.headers[key]
-            return result
-
-        if isinstance(self.headers, (list, tuple, set)):
-            result = {}
+            # Add dynamic part-of-speech keys from the dictionary API.
+            for key in extracted:
+                if key not in result:
+                    result[key] = extracted[key]
+        else:
+            # List headers only return keys that exist.
             for key in self.headers:
-                if key in combined:
-                    result[key] = combined[key]
-            return result
+                if key in available:
+                    result[key] = available[key]
 
-        return combined
+        return result
 
 
 class ParseToSaveFormat:
@@ -172,15 +228,32 @@ class ParseToSaveFormat:
     headers = {
         "word": "***", 
         "phonetic": "***",
-        "noun": "noun example",
-        "verb": "verb example",
-        "noun_synonyms": "noun synonym exmple",
-        "verb_synonyms": "verb synonym exmple",
     }
 
-    Basically split up the deep nested JSON and return a one level
-    dictionary that is easily accessed. Include all of the keys in
-    Gemini JSON output, denested of course.
+    The word, phonetic, and every part of speech's definition/synonyms/
+    antonyms are flat siblings in the returned dictionary, ordered by
+    part of speech (noun, verb, adverb, adjective, exclamation, ...):
+
+    {
+        "word": "run",
+        "phonetic": "/ɹʊn/",
+        "noun_definition": "noun definition example",
+        "noun_synonyms": ["noun synonym example"],
+        "noun_antonyms": ["noun antonym example"],
+        "verb_definition": "verb definition example",
+        "verb_synonyms": ["verb synonym example"],
+        "verb_antonyms": ["verb antonym example"],
+        "adverb_definition": "adverb definition example",
+        "adverb_synonyms": ["adverb synonym example"],
+        "adverb_antonyms": ["adverb antonym example"],
+        "adjective_definition": "adjective definition example",
+        "adjective_synonyms": ["adjective synonym example"],
+        "adjective_antonyms": ["adjective antonym example"],
+    }
+
+    Definitions are included when available; synonyms and antonyms are
+    always included for every part of speech the API returns.
+    Include all of the keys in Gemini JSON output too.
 """
 
 """
