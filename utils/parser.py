@@ -190,6 +190,11 @@ class ParseToSaveFormat:
             date and time provided.
         """
 
+    def get_save(self) -> dict:
+        combined = {"date": self.dateandtime["date"], "details": self.source}
+
+        return combined
+
 
 """
     EXAMPLE SAVE STRUCTURE
@@ -199,13 +204,9 @@ class ParseToSaveFormat:
             {"date": [dd, mm, yyyy], "details": {word details, likely dictionaries parsed from JSON}},
             {"date": [dd, mm, yyyy], "details": {word details, likely dictionaries parsed from JSON}}
         ],
-        "flashcards": [
-            {"date": [dd, mm, yyyy], "details": {flashcard dictionary},
-            {"date": [dd, mm, yyyy], "details": {flashcard dictionary}
-        ]
         "scores": [
-            {"date": [dd, mm, yyyy], "score": <score gotten>, "total":, <total score for the quiz>},
-            {"date": [dd, mm, yyyy], "score": <score gotten>, "total":, <total score for the quiz>}
+            {"date": [dd, mm, yyyy], "details": {"score": <score gotten>, "total": <total score for the quiz>}},
+            {"date": [dd, mm, yyyy], "details": {"score": <score gotten>, "total": <total score for the quiz>}}
         ]
     }
 """

@@ -38,13 +38,16 @@ class SearchGUI:
     search.show_results(flashcard.to_dict())
     """
 
-    def __init__(self, root, on_save=None) -> None:
+    def __init__(self, root, on_save=None, on_flashcard=None) -> None:
         self.root = root
         self.on_save = on_save
+        self.on_flashcard = on_flashcard
 
         self.frame = None
         self.results_text = None
+        self.button_frame = None
         self.save_button = None
+        self.flashcard_button = None
         self.current_details = None
 
     def create_frame(self) -> list[tk.Frame]:
@@ -57,12 +60,22 @@ class SearchGUI:
         self.results_text.pack(fill=tk.BOTH, expand=True)
         self.results_text.config(state=tk.DISABLED)
 
+        self.button_frame = tk.Frame(self.frame)
+        self.button_frame.pack(pady=8)
+
         self.save_button = tk.Button(
-            self.frame,
+            self.button_frame,
             text="Save",
             command=self._handle_save,
         )
-        self.save_button.pack(pady=8)
+        self.save_button.pack(side=tk.LEFT, padx=4)
+
+        self.flashcard_button = tk.Button(
+            self.button_frame,
+            text="Flashcard",
+            command=self._handle_flashcard,
+        )
+        self.flashcard_button.pack(side=tk.LEFT, padx=4)
 
         return [self.frame]
         """
@@ -223,6 +236,13 @@ class SearchGUI:
         if self.current_details is None:
             return
         self.on_save(self.current_details)
+
+    def _handle_flashcard(self):
+        if self.on_flashcard is None:
+            return
+        if self.current_details is None:
+            return
+        self.on_flashcard(self.current_details)
 
 
 """

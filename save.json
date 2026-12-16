@@ -1,0 +1,58 @@
+{
+    "words": [
+        {
+            "date": [
+                16,
+                12,
+                2026
+            ],
+            "details": {
+                "explanation": "A process of combustion that produces light, heat, and flames, often used for warmth or cooking.",
+                "examples": [
+                    "We sat around the camp fire to stay warm during the cold night.",
+                    "The firefighters worked quickly to put out the fire in the building."
+                ],
+                "questions": [
+                    {
+                        "question": "What does a fire produce?",
+                        "options": [
+                            "Ice and snow",
+                            "Light and heat",
+                            "Water and air"
+                        ],
+                        "answer": 1
+                    },
+                    {
+                        "question": "Which word is a synonym for fire in a destructive context?",
+                        "options": [
+                            "Blaze",
+                            "Breeze",
+                            "Chill"
+                        ],
+                        "answer": 0
+                    },
+                    {
+                        "question": "What is the primary purpose of a fireplace?",
+                        "options": [
+                            "To store food",
+                            "To provide light",
+                            "To provide heat"
+                        ],
+                        "answer": 2
+                    }
+                ],
+                "tricks": "Think of the bright orange and red colors that dance when you see a fire; it rhymes with 'tire', but it's much hotter!",
+                "word": "fire",
+                "phonetic": "/\u02c8f\u0251e\u0259(\u0279)/",
+                "noun_definition": "A (usually self-sustaining) chemical reaction involving the bonding of oxygen with carbon or other fuel, with the production of heat and the presence of flame or smouldering.",
+                "noun_synonyms": [
+                    "blaze",
+                    "conflagration",
+                    "inferno"
+                ],
+                "noun_antonyms": []
+            }
+        }
+    ],
+    "scores": []
+}

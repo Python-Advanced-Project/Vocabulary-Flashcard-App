@@ -13,6 +13,8 @@
 import json
 import tkinter as tk
 
+from .cardgui import CardGUI
+
 
 class SavedGUI:
     """
@@ -21,154 +23,316 @@ class SavedGUI:
     This class shows everything that has been saved in the JSON save file.
     It does not save anything. SaveDetails handles writing.
 
-    The save file has three lists:
-        "words", "flashcards", "scores"
+    The save file has two lists:
+        "words", "scores"
 
-    Keep it simple:
-    - Only use json and tkinter.
-    - Do not use SaveDetails here. It is for writing, not reading.
-    - Show all saved items. Do not filter or reorder them yet.
-
-    How it will be used later
-    -------------------------
-    saved = SavedGUI(root, save_file="save_data.json")
-    base_gui.add_frame(saved.create_frame())
-    saved.refresh()
+    Flashcards are not saved. They are rebuilt from a saved word's details
+    whenever the user clicks a word's Flashcard button.
     """
+
+    BG = "#eef2f6"
+    SECTION_BG = "#ffffff"
+    BOX_BG = "#f7f9fc"
+    TEXT = "#1f2933"
+    MUTED = "#9aa5b1"
 
     def __init__(self, root, save_file) -> None:
         self.root = root
         self.save_file = save_file
 
         self.frame = None
-        self.saved_text = None
+        self.words_section = None
+        self.scores_section = None
+        self.words_canvas = None
+        self.words_inner = None
+        self.scores_canvas = None
+        self.scores_inner = None
         self.refresh_button = None
         self.current_save_data = None
 
+    def _clear_children(self, widget):
+        for child in widget.winfo_children():
+            child.destroy()
+
+    def _create_scrollable(self, parent):
+        wrapper = tk.Frame(parent, bg=self.SECTION_BG)
+        wrapper.pack(fill=tk.BOTH, expand=True, padx=8, pady=(0, 8))
+
+        canvas = tk.Canvas(wrapper, bg=self.SECTION_BG, highlightthickness=0)
+        scrollbar = tk.Scrollbar(wrapper, orient="vertical", command=canvas.yview)
+
+        inner = tk.Frame(canvas, bg=self.SECTION_BG)
+        window_id = canvas.create_window((0, 0), window=inner, anchor="nw")
+
+        inner.bind(
+            "<Configure>",
+            lambda event: canvas.configure(scrollregion=canvas.bbox("all")),
+        )
+        canvas.bind(
+            "<Configure>",
+            lambda event: canvas.itemconfigure(window_id, width=event.width),
+        )
+        canvas.configure(yscrollcommand=scrollbar.set)
+
+        canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+
+        return canvas, inner
+
     def create_frame(self) -> list[tk.Frame]:
-        """
-        TODO 1: Build the saved items frame and return it.
+        self.frame = tk.Frame(self.root, bg=self.BG)
+        self.frame.rowconfigure(0, weight=1)
+        self.frame.columnconfigure(0, weight=1)
 
-        Steps:
-        1. Create the outer frame:
-               self.frame = tk.Frame(self.root)
-        2. Add a title label with the text "Saved Items".
-           Pack it at the top with pady=8.
-        3. Create a text area for the saved data:
-               self.saved_text = tk.Text(
-                   self.frame,
-                   height=20,
-                   width=70,
-                   wrap=tk.WORD,
-               )
-           Pack it with fill=tk.BOTH and expand=True.
-        4. Make the text area read-only for now:
-               self.saved_text.config(state=tk.DISABLED)
-        5. Create a Refresh button:
-               self.refresh_button = tk.Button(
-                   self.frame,
-                   text="Refresh",
-                   command=self.refresh,
-               )
-           Pack it with pady=8.
-        6. Call self.refresh() so the screen loads the file immediately.
-        7. Do not pack self.frame here. Return it in a list:
-               return [self.frame]
+        header = tk.Frame(self.frame, bg=self.BG)
+        header.grid(row=0, column=0, sticky="nsew")
+        header.rowconfigure(1, weight=3)
+        header.rowconfigure(3, weight=1)
+        header.columnconfigure(0, weight=1)
 
-        Beginner tip:
-        If refresh() is not written yet, calling it will just do nothing
-        because it currently ends with pass.
-        """
-        pass
+        top_bar = tk.Frame(header, bg=self.BG)
+        top_bar.grid(row=0, column=0, sticky="ew", padx=12, pady=8)
+
+        title = tk.Label(
+            top_bar,
+            text="Saved Items",
+            bg=self.BG,
+            fg=self.TEXT,
+            font=("Arial", 20, "bold"),
+        )
+        title.pack(side=tk.LEFT)
+
+        self.refresh_button = tk.Button(
+            top_bar,
+            text="Refresh",
+            command=self.refresh,
+        )
+        self.refresh_button.pack(side=tk.RIGHT)
+
+        self.words_section = tk.Frame(header, bg=self.SECTION_BG)
+        self.words_section.grid(row=1, column=0, sticky="nsew", padx=8)
+        words_heading = tk.Label(
+            self.words_section,
+            text="Words",
+            bg=self.SECTION_BG,
+            fg=self.TEXT,
+            font=("Arial", 14, "bold"),
+            anchor="w",
+        )
+        words_heading.pack(fill=tk.X, padx=8, pady=(8, 4))
+        self.words_canvas, self.words_inner = self._create_scrollable(
+            self.words_section
+        )
+
+        self.scores_section = tk.Frame(header, bg=self.SECTION_BG)
+        self.scores_section.grid(row=3, column=0, sticky="nsew", padx=8)
+        scores_heading = tk.Label(
+            self.scores_section,
+            text="Scores",
+            bg=self.SECTION_BG,
+            fg=self.TEXT,
+            font=("Arial", 14, "bold"),
+            anchor="w",
+        )
+        scores_heading.pack(fill=tk.X, padx=8, pady=(8, 4))
+        self.scores_canvas, self.scores_inner = self._create_scrollable(
+            self.scores_section
+        )
+
+        self.refresh()
+        return [self.frame]
+
+    def _format_date(self, date_value):
+        if isinstance(date_value, list) and len(date_value) == 3:
+            day, month, year = date_value
+            return str(day).zfill(2) + "/" + str(month).zfill(2) + "/" + str(year)
+        return str(date_value)
+
+    def _show_flashcard(self, details):
+        CardGUI(self.root, details).open_flashcard()
+
+    def _build_words(self, words):
+        self._clear_children(self.words_inner)
+
+        for column in range(3):
+            self.words_inner.columnconfigure(column, weight=1)
+
+        if not words:
+            empty_label = tk.Label(
+                self.words_inner,
+                text="Nothing saved yet.",
+                bg=self.SECTION_BG,
+                fg=self.MUTED,
+                font=("Arial", 11),
+            )
+            empty_label.grid(row=0, column=0, padx=8, pady=8, sticky="w")
+            return
+
+        # Read from the back so the newest saves appear first.
+        recent_first = list(reversed(words))
+        for index, entry in enumerate(recent_first):
+            if not isinstance(entry, dict):
+                continue
+
+            details = entry.get("details", {})
+            if not isinstance(details, dict):
+                details = {}
+
+            box = tk.Frame(
+                self.words_inner,
+                bg=self.BOX_BG,
+                relief=tk.GROOVE,
+                bd=1,
+                padx=12,
+                pady=10,
+            )
+            box.grid(
+                row=index // 3,
+                column=index % 3,
+                padx=6,
+                pady=6,
+                sticky="nsew",
+            )
+
+            word_label = tk.Label(
+                box,
+                text=str(details.get("word", "Unknown word")),
+                bg=self.BOX_BG,
+                fg=self.TEXT,
+                font=("Arial", 15, "bold"),
+                anchor="w",
+            )
+            word_label.pack(fill=tk.X)
+
+            date_label = tk.Label(
+                box,
+                text="Saved " + self._format_date(entry.get("date", "")),
+                bg=self.BOX_BG,
+                fg=self.MUTED,
+                font=("Arial", 9),
+                anchor="w",
+            )
+            date_label.pack(fill=tk.X, pady=(0, 6))
+
+            card_button = tk.Button(
+                box,
+                text="Flashcard",
+                command=lambda item=details: self._show_flashcard(item),
+            )
+            card_button.pack(anchor="e")
+
+    def _build_scores(self, scores):
+        self._clear_children(self.scores_inner)
+        self.scores_inner.columnconfigure(0, weight=1)
+
+        if not scores:
+            empty_label = tk.Label(
+                self.scores_inner,
+                text="No scores saved yet.",
+                bg=self.SECTION_BG,
+                fg=self.MUTED,
+                font=("Arial", 11),
+            )
+            empty_label.grid(row=0, column=0, padx=8, pady=8, sticky="w")
+            return
+
+        recent_first = list(reversed(scores))
+        for index, entry in enumerate(recent_first):
+            if not isinstance(entry, dict):
+                continue
+
+            details = entry.get("details", {})
+            if not isinstance(details, dict):
+                details = {}
+
+            score = details.get("score", 0)
+            total = details.get("total", 0)
+            try:
+                percentage = round((score / total) * 100) if total else 0
+            except TypeError:
+                percentage = 0
+
+            row = tk.Frame(
+                self.scores_inner,
+                bg=self.BOX_BG,
+                relief=tk.GROOVE,
+                bd=1,
+                padx=12,
+                pady=6,
+            )
+            row.grid(row=index, column=0, padx=6, pady=4, sticky="ew")
+
+            score_label = tk.Label(
+                row,
+                text=str(score) + "/" + str(total) + "  (" + str(percentage) + "%)",
+                bg=self.BOX_BG,
+                fg=self.TEXT,
+                font=("Arial", 12, "bold"),
+                anchor="w",
+            )
+            score_label.pack(side=tk.LEFT)
+
+            date_label = tk.Label(
+                row,
+                text=self._format_date(entry.get("date", "")),
+                bg=self.BOX_BG,
+                fg=self.MUTED,
+                font=("Arial", 9),
+                anchor="e",
+            )
+            date_label.pack(side=tk.RIGHT)
 
     def refresh(self):
-        """
-        TODO 2: Load the save file and display it.
+        self.current_save_data = self._load_save_data()
 
-        Steps:
-        1. Load the data:
-               self.current_save_data = self._load_save_data()
-        2. Turn it into readable text:
-               text = self._format_save_data(self.current_save_data)
-        3. If self.saved_text is None, return. This means create_frame()
-           has not been called yet.
-        4. Make the text area editable, clear it, insert the text, then make
-           it read-only again:
-               self.saved_text.config(state=tk.NORMAL)
-               self.saved_text.delete("1.0", tk.END)
-               self.saved_text.insert(tk.END, text)
-               self.saved_text.config(state=tk.DISABLED)
+        if self.words_inner is None or self.scores_inner is None:
+            return
 
-        Call this method whenever the Saved screen is opened so new saves
-        appear without restarting the app.
-        """
-        pass
+        self._build_words(self.current_save_data.get("words", []))
+        self._build_scores(self.current_save_data.get("scores", []))
 
     def _load_save_data(self):
-        """
-        TODO 3: Read the JSON save file safely.
+        try:
+            with open(self.save_file, "r", encoding="utf-8") as file:
+                save_data = json.load(file)
+        except (FileNotFoundError, json.JSONDecodeError):
+            return {
+                "words": [],
+                "scores": [],
+            }
 
-        Steps:
-        1. Try to open self.save_file in read mode with encoding="utf-8".
-        2. Use json.load(file) to turn the file into a dictionary.
-        3. Return the dictionary.
-        4. If the file does not exist, catch FileNotFoundError and return:
-               {
-                   "words": [],
-                   "flashcards": [],
-                   "scores": []
-               }
-        5. If the file is empty or broken JSON, catch json.JSONDecodeError
-           and return the same empty dictionary.
+        if not isinstance(save_data, dict):
+            return {
+                "words": [],
+                "scores": [],
+            }
 
-        Beginner tip:
-        Do not call SaveDetails._load_save_file() here. It starts with an
-        underscore, which means it is private to that class. Reading the file
-        directly with json is short and clear.
+        words = save_data.get("words", [])
+        scores = save_data.get("scores", [])
+        if not isinstance(words, list):
+            words = []
+        if not isinstance(scores, list):
+            scores = []
 
-        Do not call file.close() yourself. The with block closes the file.
-        """
-        pass
+        return {
+            "words": words,
+            "scores": scores,
+        }
 
     def _format_save_data(self, save_data):
-        """
-        TODO 4: Turn the save dictionary into readable text.
+        if not isinstance(save_data, dict):
+            return "Nothing saved yet."
 
-        Keep this simple. Do not design a perfect layout.
+        lines = []
+        for section_name in ["words", "scores"]:
+            lines.append(section_name.title())
+            items = save_data.get(section_name, [])
+            if not items:
+                lines.append("  (empty)")
+                continue
+            for item in items:
+                lines.append(json.dumps(item, indent=2))
 
-        Suggested steps:
-        1. If save_data is not a dictionary, return "Nothing saved yet."
-        2. Start with an empty list of lines:
-               lines = []
-        3. Loop through the three section names in this order:
-               for section_name in ["words", "flashcards", "scores"]:
-        4. For each section, add a heading:
-               lines.append(section_name.title())
-        5. Get the items safely:
-               items = save_data.get(section_name, [])
-        6. If items is empty, add "  (empty)" and continue to the next section.
-        7. For each item in items, add the item as readable JSON:
-               lines.append(json.dumps(item, indent=2))
-        8. After the loops, if lines is empty, return "Nothing saved yet."
-           Otherwise return "\n".join(lines).
-
-        json.dumps(item, indent=2) is enough for this first version. It shows
-        the dates, details, scores, and totals without writing a formatter for
-        every possible key.
-
-        Beginner tip:
-        The "continue" keyword skips the rest of the loop for an empty section
-        and moves to the next section name.
-        """
-        pass
-
-
-"""
-    CONNECTING IT TO THE APP LATER
-
-    When this screen is done, add SavedGUI to gui/__init__.py so main.py can
-    use gui.SavedGUI, the same way BaseGUI, CardGUI, and EntryGUI are listed
-    there.
-
-    For this task, do not edit main.py or gui/__init__.py yet.
-"""
+        if not lines:
+            return "Nothing saved yet."
+        return "\n".join(lines)
