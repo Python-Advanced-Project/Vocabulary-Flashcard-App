@@ -41,9 +41,13 @@ def handle_search(word):
     parsed_dictionary_response = utils.ParseJSON(
         dictionary_response, DICTIONARY_HEADERS
     ).parse()
-    print(parsed_dictionary_response)
 
-    handle_gemini(word)
+    parsed_gemini_response = handle_gemini(word)
+
+    details = {}
+    details.update(parsed_gemini_response)
+    details.update(parsed_dictionary_response)
+    return details
 
 
 def handle_gemini(word):
@@ -53,18 +57,27 @@ def handle_gemini(word):
 
     parsed_gemini_response = utils.ParseJSON(gemini_response, GEMINI_HEADERS).parse()
 
-    print(parsed_gemini_response)
+    return parsed_gemini_response
 
 
 def main():
     base_gui = gui.BaseGUI()
     root = base_gui.create_window()
 
-    entry_1 = gui.EntryGUI(root, handle_search)
-    entry_1.create_entry("Search")
+    menu_gui = gui.MenuGUI(root)
+    base_gui.add_frame(menu_gui.create_menu())
 
-    flashcard = gui.CardGUI(root).create_flashcard()
-    base_gui.add_frame(flashcard)
+    search_gui = gui.SearchGUI(root)
+    base_gui.add_frame(search_gui.create_frame())
+
+    def on_search(word):
+        details = handle_search(word)
+        search_gui.show_results(details)
+
+    search_entry = gui.EntryGUI(search_gui.frame, on_search)
+    entry_frame = search_entry.create_entry("Search")[2]
+    search_gui.add_frame(entry_frame)
+    entry_frame.pack_configure(before=search_gui.results_text)
 
     root.mainloop()
 

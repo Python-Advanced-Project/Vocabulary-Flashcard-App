@@ -12,7 +12,10 @@ class BaseGUI:
         self.root_window = tk.Tk()
 
         self.root_window.title("Vocabulary Builder")
-        self.root_window.geometry("960x720")
+        self.root_window.geometry("960x960")
+
+        self.root_window.rowconfigure(0, weight=1)
+        self.root_window.columnconfigure(0, weight=1)
 
     """TODO: Create the base window for the app UI
         Return the root tkinter window
@@ -22,5 +25,9 @@ class BaseGUI:
         return self.root_window
 
     def add_frame(self, frames):
+        if not isinstance(frames, list):
+            frames.pack(padx=12, pady=12)
+            return
+
         for item in frames:
             item.pack(padx=24, pady=24)

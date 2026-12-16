@@ -2,7 +2,7 @@ import tkinter as tk
 
 
 class MenuGUI:
-    def _init_(self, root, on_search=None, on_quiz=None, on_saved=None) -> None:
+    def __init__(self, root, on_search=None, on_quiz=None, on_saved=None) -> None:
         self.root = root
         self.on_search = on_search
         self.on_quiz = on_quiz
@@ -17,14 +17,18 @@ class MenuGUI:
         self.menu_frame = tk.Frame(self.root, bg="lightgray")
 
         # Step 2 - Toggle button
-        toggle_button = tk.Button(self.menu_frame, text="Menu", command=self.toggle_menu)
+        toggle_button = tk.Button(
+            self.menu_frame, text="Menu", command=self.toggle_menu
+        )
         toggle_button.pack(fill=tk.X)
 
         # Step 3 - Button area
         self.button_frame = tk.Frame(self.menu_frame)
 
         # Step 4 - The three screen buttons
-        search_button = tk.Button(self.button_frame, text="Search", command=self.on_search)
+        search_button = tk.Button(
+            self.button_frame, text="Search", command=self.on_search
+        )
         search_button.pack(fill=tk.X, pady=4)
 
         quiz_button = tk.Button(self.button_frame, text="Quiz", command=self.on_quiz)
@@ -35,6 +39,8 @@ class MenuGUI:
 
         # Step 5 - Pack the button area
         self.button_frame.pack(fill=tk.X)
+
+        self.toggle_menu()
 
         # Step 6 - Return the frame in a list
         return [self.menu_frame]

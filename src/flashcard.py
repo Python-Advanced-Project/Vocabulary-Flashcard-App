@@ -1,5 +1,5 @@
 class FlashCard:
-    def _init_(self, word, dictionary_output, gemini_output, datetime_output) -> None:
+    def __init__(self, word, dictionary_output, gemini_output, datetime_output) -> None:
         self.word = word
         self.dictionary_output = dictionary_output
         self.gemini_output = gemini_output
