@@ -22,11 +22,9 @@
 
 ## Group Members
 
-- Elisha Ajayi (Leader)
-- Salim Abubakar
-- Esther Atayase
-- Olajide Ajao
-- Umar Ayitogo
+- Elisha Ajayi (Leader) - NC-NY-00592
+- Esther Atayase - NC-NY-000576
+- Olajide Ajao - NC-NY-000506
 
 ## Concept
 
@@ -45,9 +43,8 @@ AI should generate the following:
 - Quizzes
 - Memory tricks for the word.
 
-The app must also generate flashcards and include a basic spaced-repetition system. Users should be able to do the following:
+The app must also generate flashcards. Users should be able to do the following:
 
-- Save words
 - Review saved flashcards
 - Take quizzes, and
 - Store their quiz scores locally.

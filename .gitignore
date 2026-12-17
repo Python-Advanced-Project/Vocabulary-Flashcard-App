@@ -1,1 +1,9 @@
 *.env
+
+__pycache__/
+*.pyc
+
+save.json
+
+FLOW.md
+NOTES.md

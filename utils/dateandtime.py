@@ -1,40 +1,25 @@
 from datetime import datetime
 
-"""
-------------------------------------------------------------------------------
-    TODO SUMMARY (details are in the docstrings below):
-    TODO 1: class DateAndTime         -> Returns a dictionary the current day, date and time.
-"""
-
 
 class DateAndTime:
+    """Provide the current day, date, and 12-hour time as one dictionary."""
+
     def __init__(self) -> None:
         pass
 
-    """TODO: Use the datetime module to find the current,
-        day, date and time (12 hour format, no seconds) and
-        return a dictionary containing these values in the
-        specified format.
-    """
-
     def get_datetime(self):
+        # Read the clock once so all three values come from the same moment.
         now = datetime.now()
+        # "%A" gives the full weekday name, such as "Monday".
         day = now.strftime("%A")
+        # Store the date as a list because JSON has no tuple type and the GUI
+        # expects [day, month, year] in that order.
         date = [now.day, now.month, now.year]
+        # "%I" gives a zero-padded 12-hour clock; int() removes the leading
+        # zero so the saved list holds plain numbers like [4, 5].
         time = [int(now.strftime("%I")), now.minute]
         return {
             "day": day,
             "date": date,
             "time": time,
         }
-
-
-"""
-    DATETIME EXAMPLE FORMAT 
-
-    dictionary = {
-        "day": "Monday",
-        "date": [dd, mm, yyyy],
-        "time": [hh, mm]
-    }
-"""

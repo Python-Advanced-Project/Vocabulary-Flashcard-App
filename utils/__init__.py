@@ -1,3 +1,6 @@
+# Public API for the utils package. Re-exporting these classes here lets the
+# rest of the app use utils.ParseJSON, utils.SaveDetails, etc. without caring
+# which module file defines each one.
 __all__ = [
     "CreateUrl",
     "DateAndTime",

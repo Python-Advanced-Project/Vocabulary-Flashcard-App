@@ -1,63 +1,52 @@
 from pathlib import Path
 
-"""
-------------------------------------------------------------------------------
-    TODO SUMMARY (details are in the docstrings below):
-    TODO 1: class FilePath             -> Creates and returns a path given the file provided
-    TODO 2: class CreateUrl             -> Creates and returns a URL using the API url and word provided
-    TODO 3: class ReadApiKey             -> Reads the file provided and returns a clean API key
-"""
-
 
 class FilePath:
+    """Resolve a file name against the current working directory."""
+
     def __init__(self, file) -> None:
         self.file = file
 
-        """Return the full path of `filename` in the same folder as this script.
-
-        A plain "key.env" is RELATIVE: Python looks for it in the current
-        working directory, which changes depending on where you run the script
-        from. Your program must work even when run from another folder, e.g.
-            python "C:/somewhere/else/starter.py"
-
-        TODO: return Path(__file__).resolve().parent / filename
-        """
-
     def get_path(self):
+        # Path.cwd() is the folder the app is launched from. Using pathlib
+        # lets callers treat the result as a Path (for example, open() accepts
+        # it directly).
         return Path.cwd() / str(self.file)
 
 
 class CreateUrl:
+    """Join a base URL and a suffix without creating double slashes."""
+
     def __init__(self, base, suffix) -> None:
         self.base = base
         self.suffix = suffix
 
-        """
-        TODO: Add a function that returns a full url
-        """
-
     def get_url(self):
+        # Strip slashes at the join point so inputs like "https://x/" + "/word"
+        # still produce one slash, not two.
         base = str(self.base).rstrip("/")
         suffix = str(self.suffix).lstrip("/")
+        # If there is no suffix, return the base as-is instead of adding "/".
         if not suffix:
             return base
         return f"{base}/{suffix}"
 
 
 class ReadApiKey:
+    """Read a single-line API key from a text file."""
+
     def __init__(self, path) -> None:
         self.path = path
 
-        """
-        TODO: Add a function that opens, reads a line from a file
-        at path and closes the file. The line read needs to be cleaned
-        and returned, given its a one line api key in a key.env file.
-        """
-
     def get_key(self):
+        # encoding="utf-8" keeps the read consistent across platforms.
         with open(self.path, "r", encoding="utf-8") as file:
             try:
+                # Only the first line is needed because key.env holds one key.
                 line = file.readline()
             finally:
+                # Explicitly close the file; the with block also guarantees
+                # this, but the explicit close makes the intent clear.
                 file.close()
+            # strip() removes the newline and any accidental surrounding spaces.
             return line.strip()

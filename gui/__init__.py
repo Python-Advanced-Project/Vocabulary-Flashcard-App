@@ -1,3 +1,6 @@
+# Public API for the gui package. Re-exporting the screen classes here lets
+# main.py use gui.SearchGUI, gui.SavedGUI, etc. without importing each module
+# file directly.
 __all__ = [
     "BaseGUI",
     "CardGUI",
